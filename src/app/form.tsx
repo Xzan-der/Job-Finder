@@ -108,19 +108,28 @@ export default function FormScreen() {
   };
 
   const onDelete = () => {
-    if (!id) return;
+  if (!id) return;
+
+  const confirmDelete = async () => {
+    await deleteApplication(id);
+    router.replace("/");
+  };
+
+  if (Platform.OS === "web") {
+    if (window.confirm("Are you sure you want to delete this application?")) {
+      confirmDelete();
+    }
+  } else {
     Alert.alert("Delete application?", "This cannot be undone.", [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
-          await deleteApplication(id);
-          router.back();
-        },
+        onPress: confirmDelete,
       },
     ]);
-  };
+  }
+};
 
   return (
     <SafeAreaView style={styles.container} edges={["bottom"]}>
